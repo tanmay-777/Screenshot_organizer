@@ -18,6 +18,7 @@ def extract_game_name(file_stem):
     
 
 def organize_captures(source_folder,parent_destination_folder,dry_run=True):
+    moved_count = 0
     for item in source_folder.iterdir():
         if item.is_file() and (item.suffix.lower() == ".png" or item.suffix.lower() == ".jxr"):
 
@@ -40,13 +41,20 @@ def organize_captures(source_folder,parent_destination_folder,dry_run=True):
 
             if dry_run:
                 print(f"[DRY RUN]: {item.name} ----> {clean_name}/{destination_file.name}")
+                moved_count += 1            
             else:
                 try:
-                    print(f"[MOVED] {item.name} ----> {clean_name}/{destination_file.name}")
                     game_destination_folder.mkdir(parents=True, exist_ok=True)
                     shutil.move(item,destination_file)
+                    print(f"[MOVED] {item.name} ----> {clean_name}/{destination_file.name}")
+                    moved_count += 1
                 except PermissionError:
                     print(f"[BUSY] {item.name} is still saving, will retry")
+
+    if moved_count == 0:
+        print("Folder is Already Clean, Nothing To Move")
+    else:
+        print(f"Sorted {moved_count} Screenshots")
 
 if __name__ == "__main__":
     folder = Path(r"D:\Programming Projects\Github_files\test_captures")
