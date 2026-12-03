@@ -3,13 +3,6 @@ import re
 import shutil
 import time
 
-
-        
-
-        
-
-
-
 def extract_game_name(file_stem):
     full_game_name = file_stem.split()
 
@@ -27,18 +20,33 @@ def extract_game_name(file_stem):
 def organize_captures(source_folder,parent_destination_folder,dry_run=True):
     for item in source_folder.iterdir():
         if item.is_file() and (item.suffix.lower() == ".png" or item.suffix.lower() == ".jxr"):
-            game_destination_folder = ""
-            destination_file = ""
+
             clean_name = extract_game_name(item.stem)
             game_destination_folder = parent_destination_folder / clean_name
             destination_file = game_destination_folder / item.name
+            duplicate_counter = 1
+            base_stem = ""
+            match = re.search(r"\d{2}_\d{2}_\d{2}_(\d+)$",item.stem)
+            if match:
+                base_stem = item.stem[:match.start(1)-1]
+                duplicate_counter = int(match.group(1))  
+            else:
+                base_stem = item.stem
+
+            while destination_file.exists():
+                
+                destination_file = game_destination_folder / f"{base_stem}_{duplicate_counter}{item.suffix}"
+                duplicate_counter += 1
 
             if dry_run:
-                print(f"[DRY RUN]: {item.name} ----> {clean_name}/{item.name}")
+                print(f"[DRY RUN]: {item.name} ----> {clean_name}/{destination_file.name}")
             else:
-                print(f"[MOVED] {item.name} ----> {clean_name}/{item.name}")
-                game_destination_folder.mkdir(parents=True, exist_ok=True)
-                shutil.move(item,destination_file)
+                try:
+                    print(f"[MOVED] {item.name} ----> {clean_name}/{destination_file.name}")
+                    game_destination_folder.mkdir(parents=True, exist_ok=True)
+                    shutil.move(item,destination_file)
+                except PermissionError:
+                    print(f"[BUSY] {item.name} is still saving, will retry")
 
 if __name__ == "__main__":
     folder = Path(r"D:\Programming Projects\Github_files\test_captures")
