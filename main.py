@@ -18,7 +18,8 @@ def extract_game_name(file_stem):
     
 
 def organize_captures(source_folder,parent_destination_folder,dry_run=True):
-    moved_count = 0
+    ss_move_count = 0
+    video_move_count = 0
     for item in source_folder.iterdir():
         if item.is_file() and item.suffix.lower() in (".png", ".jxr", ".mp4"):
             if item.suffix.lower() == ".mp4":
@@ -44,23 +45,32 @@ def organize_captures(source_folder,parent_destination_folder,dry_run=True):
 
             if dry_run:
                 print(f"[DRY RUN]: {item.name} ----> {clean_name}/{media_folder}/{destination_file.name}")
-                moved_count += 1            
+                if media_folder == "Clips":
+                    video_move_count += 1
+                else:
+                    ss_move_count += 1        
             else:
                 try:
                     game_destination_folder.mkdir(parents=True, exist_ok=True)
                     shutil.move(item,destination_file)
-                    print(f"[MOVED] {item.name} ----> {clean_name}/{destination_file.name}")
-                    moved_count += 1
+                    print(f"[MOVED] {item.name} ----> {clean_name}/{media_folder}/{destination_file.name}")
+                    if media_folder == "Clips":
+                        video_move_count += 1
+                    else:
+                        ss_move_count += 1
                 except PermissionError:
                     print(f"[BUSY] {item.name} is still saving, will retry")
 
-    if moved_count == 0:
+    if ss_move_count==0 and video_move_count == 0:
         print("Folder is Already Clean, Nothing To Move")
     else:
-        print(f"Sorted {moved_count} Screenshots")
+        if ss_move_count:
+            print(f"Sorted {ss_move_count} Screenshots")
+        if video_move_count:
+            print(f"Sorted {video_move_count} Clips")
 
 if __name__ == "__main__":
     folder = Path(r"D:\Programming Projects\Github_files\test_captures")
     parent_destination_folder = Path(r"D:\Programming Projects\Github_files\test_organised_folder")
-    DRY_RUN = False
+    DRY_RUN = True
     organize_captures(folder,parent_destination_folder, DRY_RUN)
